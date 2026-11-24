@@ -1,11 +1,12 @@
-Python 3.12.13 AppPkg — StdLib changes for UEFI link
-====================================================
+Python 3.12.13 AppPkg — build and packaging documentation
+=========================================================
 
-This change set lands StdLib updates required to build/link Python 3.12.13
-UEFI in edk2-libc:
+This change set adds UEFI build/packaging docs for Python 3.12.13:
 
-  - Minimal pipe() emulation (upipe / fdstat) under StdLib/LibC/Uefi/
-  - ioctl VA_LIST handling for Console and Shell devices (GCC EFIAPI)
+  - Py312ReadMe.txt
+  - GCCCompilationBKMs.md
+  - Python312_Windows_VS2022_Build_Guide.md
+  - Root Readme.md / AppPkg ReadMe.txt pointers
 
 Follow-on (later):
-  - Broader documentation PR (build guides / Readme refresh)
+  - OpenSSL support (not included in PyMod for this release)

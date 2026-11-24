@@ -23,9 +23,28 @@ The majority of the content in the EDK II open source project uses a
 contains the following components that are covered by additional licenses:
 
 * [AppPkg/Applications/Python/Python-3.6.8](AppPkg/Applications/Python/Python-3.6.8/LICENSE)
+* [AppPkg/Applications/Python/Python-3.12.13](AppPkg/Applications/Python/Python-3.12.13/LICENSE)
 
 The EDK II LIBC Project is composed of packages.  The maintainers for each
 package are listed in [Maintainers.txt](Maintainers.txt).
+
+# Python 3.12.13 on UEFI (AppPkg)
+
+Build the CPython 3.12.13 UEFI Shell application from an edk2 workspace with
+`PACKAGES_PATH` including both **edk2** and **edk2-libc**, and `EDK2_LIBC_PATH`
+set to this repository.
+
+| Build flag | Application INF | Getting started |
+|------------|-----------------|-----------------|
+| `-D BUILD_PYTHON312` ([FULL](AppPkg/Applications/Python/Python-3.12.13/Py312ReadMe.txt): add `-D BUILD_PYTHON312_FULL=TRUE`) | `Python-3.12.13/Python312.inf` | [Py312ReadMe.txt](AppPkg/Applications/Python/Python-3.12.13/Py312ReadMe.txt), [GCCCompilationBKMs.md](AppPkg/Applications/Python/Python-3.12.13/GCCCompilationBKMs.md), [Windows VS2022 guide](AppPkg/Applications/Python/Python-3.12.13/Python312_Windows_VS2022_Build_Guide.md) |
+
+Example (GCC / X64, FULL):
+
+```text
+build -a X64 -b NOOPT -t GCC -p AppPkg/AppPkg.dsc -D BUILD_PYTHON312 -D BUILD_PYTHON312_FULL=TRUE
+```
+
+See Py312ReadMe.txt for build and packaging details.
 
 # Resources
 * [TianoCore](http://www.tianocore.org)
