@@ -47,6 +47,8 @@ The EADK is comprised of three packages:
                application is disabled by default.
                See the Py368ReadMe.txt file, in the Python\Python-3.6.8 directory,
                for information on configuring and building Python.
+               A Python-3.12.13 port is also included; see Py312ReadMe.txt in
+               the Python\Python-3.12.13 directory (-D BUILD_PYTHON312).
 
       Lua      A port of the Lua-5.2.3 interpreter for UEFI.  This
                application is disabled by default.  Un-comment the line for
@@ -175,6 +177,10 @@ modified for EDK II are in the AppPkg\Applications\Python\Python-3.6.8\PyMod-3.6
 These files need to be copied into the corresponding directories within the Python-3.6.8
 directory before Python can be built. This can be achieved by running the srcprep.py available
 under AppPkg\Applications\Python\Python-3.6.8.
+
+A full distribution of Python 3.12.13 is also included under
+AppPkg\Applications\Python\Python-3.12.13. UEFI-modified sources live in
+PyMod-3.12.13; run srcprep.py there before building. See Py312ReadMe.txt.
 
 
 BUILDING

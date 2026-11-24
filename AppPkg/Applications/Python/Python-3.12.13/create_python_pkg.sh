@@ -2,7 +2,7 @@
 #
 # Stage Python 3.12.13 UEFI runtime tree for FAT / QEMU rootfs.
 #
-# Layout (3.6.8-style; matches PREFIX "\\EFI\\StdLib" in pyconfig.h):
+# Layout (matches PREFIX "\\EFI\\StdLib" in pyconfig.h):
 #
 #   <OutFolder>/
 #     EFI/
@@ -178,5 +178,6 @@ echo
 echo "Smoke checks (Phase 8 — vendored ext):"
 echo "  import sys; print(sys.version, sys.platform); print(sys.path)"
 echo "  import os; print(os.listdir('fs0:\\\\'))"
-echo "  import zlib; import readline; import ctypes; import hashlib; import ssl"
-echo "  hashlib.sha256(b'x').hexdigest(); ssl.create_default_context()"
+echo "  import zlib; import readline; import ctypes; import hashlib"
+echo "  hashlib.sha256(b'x').hexdigest()"
+echo "  # import ssl  -> expected ImportError until OpenSSL lands"
