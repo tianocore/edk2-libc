@@ -1,0 +1,427 @@
+## @file
+# Python312.inf — AppPkg monolithic FULL module (vendored zlib/ctypes/libffi/readline).
+#
+# ENTRY_POINT = UefiMain. MIN build uses Python312_MIN.inf.
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                 = 0x00010016
+  BASE_NAME                   = Python312
+  FILE_GUID                   = 1c13d89b-76e2-4dd1-8acd-d542b8009c4f
+  MODULE_TYPE                 = UEFI_APPLICATION
+  VERSION_STRING              = 0.1
+  ENTRY_POINT                 = UefiMain
+
+  DEFINE PYTHON_VERSION       = 3.12.13
+  DEFINE LIBFFI_INC           = $(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/PyMod-3.12.13/Modules/libffi/include
+  DEFINE LIBFFI_INT_INC       = $(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/PyMod-3.12.13/Modules/libffi/libffi/include
+  # MSVC _ctypes uses libffi_msvc (Python368 pattern), not Modules/libffi headers
+  DEFINE LIBFFI_MSVC_INC      = $(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/PyMod-3.12.13/Modules/_ctypes/libffi_msvc
+  # Monolithic FULL module. MIN build uses Python312_MIN.inf
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  ShellPkg/ShellPkg.dec
+  StdLib/StdLib.dec
+  AppPkg/AppPkg.dec
+
+[LibraryClasses]
+  UefiLib
+  DebugLib
+# Port I/O for the edk2 module's readio/writeio. Resolved by AppPkg.dsc to
+# BaseIoLibIntrinsic. BaseLib, used by the same module for AsmReadMsr64 and
+# AsmCpuidEx, needs no entry: it is already in UefiLib's dependency closure,
+# which is why edk2excep.c can call EnableInterrupts() today.
+  IoLib
+# PCI config space for readpci/writepci. AppPkg.dsc maps this to BasePciLibCf8,
+# so accesses go via 0xCF8/0xCFC and extended config space (offset >= 0x100) is
+# out of reach — edk2module.c range-checks the offset rather than letting
+# BasePciCf8Lib ASSERT. Remapping this to an ECAM PciLib is what would extend
+# the reach; no code in edk2module.c would need to change.
+  PciLib
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+  LibC
+  LibString
+  LibStdio
+  LibGdtoa
+  LibMath
+  LibWchar
+  LibGen
+  LibNetUtil
+  DevMedia
+  BsdSocketLib
+  EfiSocketLib
+
+[Protocols]
+  gEfiCpuArchProtocolGuid
+  gEfiLoadedImageProtocolGuid
+  gEfiSimpleTextInputExProtocolGuid
+  gEfiRngProtocolGuid
+  gEfiShellProtocolGuid
+  gEfiMpServiceProtocolGuid           ## CONSUMES
+
+[FixedPcd]
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPropertyMask|0x0F
+  gEfiMdePkgTokenSpaceGuid.PcdDebugPrintErrorLevel|0x80000040
+
+[Sources]
+
+# --- UEFI glue (from Python312.inf) ---
+  PyMod-3.12.13/efi/src/edk2main.c
+  PyMod-3.12.13/efi/src/edk2stack.nasm
+  PyMod-3.12.13/efi/src/dummy_dlfcn.c
+  PyMod-3.12.13/efi/src/dummy_unistd.c
+  PyMod-3.12.13/efi/src/dummy_pthread.c
+  PyMod-3.12.13/efi/src/dummy_mmap.c
+  PyMod-3.12.13/efi/src/edk2console.c
+  PyMod-3.12.13/efi/src/edk2excep.c
+  PyMod-3.12.13/efi/src/edk2handler.nasm
+  PyMod-3.12.13/efi/src/urandom.c
+  PyMod-3.12.13/efi/src/time.c
+  PyMod-3.12.13/efi/src/fs.c
+  PyMod-3.12.13/efi/src/environ.c
+  PyMod-3.12.13/efi/src/cmath.c
+
+# --- Programs ---
+  PyMod-3.12.13/Programs/python.c
+
+# --- Inittab ---
+  PyMod-3.12.13/Modules/config.c
+
+# --- Core (PythonCoreLib) ---
+  PyMod-3.12.13/Modules/gcmodule.c
+  Modules/getbuildinfo.c
+  PyMod-3.12.13/Modules/getpath.c
+  PyMod-3.12.13/Modules/main.c
+  Objects/abstract.c
+  Objects/boolobject.c
+  Objects/bytearrayobject.c
+  Objects/bytes_methods.c
+  Objects/bytesobject.c
+  Objects/call.c
+  Objects/capsule.c
+  Objects/cellobject.c
+  Objects/classobject.c
+  Objects/codeobject.c
+  PyMod-3.12.13/Objects/complexobject.c
+  Objects/descrobject.c
+  Objects/dictobject.c
+  Objects/enumobject.c
+  Objects/exceptions.c
+  Objects/fileobject.c
+  PyMod-3.12.13/Objects/floatobject.c
+  Objects/frameobject.c
+  Objects/funcobject.c
+  Objects/genericaliasobject.c
+  Objects/genobject.c
+  Objects/interpreteridobject.c
+  Objects/iterobject.c
+  Objects/listobject.c
+  Objects/longobject.c
+  Objects/memoryobject.c
+  Objects/methodobject.c
+  Objects/moduleobject.c
+  Objects/namespaceobject.c
+  Objects/object.c
+  Objects/obmalloc.c
+  Objects/odictobject.c
+  Objects/picklebufobject.c
+  Objects/rangeobject.c
+  Objects/setobject.c
+  Objects/sliceobject.c
+  Objects/structseq.c
+  Objects/tupleobject.c
+  Objects/typeobject.c
+  Objects/typevarobject.c
+  Objects/unicodectype.c
+  Objects/unicodeobject.c
+  Objects/unionobject.c
+  Objects/weakrefobject.c
+  Parser/action_helpers.c
+  Parser/parser.c
+  Parser/peg_api.c
+  Parser/pegen.c
+  Parser/pegen_errors.c
+  Parser/string_parser.c
+  Parser/token.c
+  Parser/myreadline.c
+  PyMod-3.12.13/Parser/tokenizer.c
+  Python/Python-ast.c
+  Python/Python-tokenize.c
+  Python/_warnings.c
+  Python/asdl.c
+  Python/asm_trampoline.S | GCC
+  Python/assemble.c
+  Python/ast.c
+  Python/ast_opt.c
+  Python/ast_unparse.c
+  Python/bltinmodule.c
+  PyMod-3.12.13/Python/bootstrap_hash.c
+  Python/ceval.c
+  Python/ceval_gil.c
+  Python/codecs.c
+  Python/compile.c
+  Python/context.c
+  PyMod-3.12.13/Python/deepfreeze/deepfreeze.c
+  Python/dtoa.c
+  PyMod-3.12.13/Python/dynamic_annotations.c
+  Python/errors.c
+  PyMod-3.12.13/Python/fileutils.c
+  Python/flowgraph.c
+  Python/formatter_unicode.c
+  Python/frame.c
+  PyMod-3.12.13/Python/frozen.c
+  Python/frozenmain.c
+  Python/future.c
+  PyMod-3.12.13/Python/getargs.c
+  Python/getcompiler.c
+  Python/getcopyright.c
+  Python/getopt.c
+  Python/getplatform.c
+  Python/getversion.c
+  Python/hamt.c
+  Python/hashtable.c
+  Python/import.c
+  Python/importdl.c
+  Python/initconfig.c
+  Python/instrumentation.c
+  Python/intrinsics.c
+  Python/legacy_tracing.c
+  Python/marshal.c
+  Python/modsupport.c
+  PyMod-3.12.13/Python/mysnprintf.c
+  Python/mystrtoul.c
+  Python/pathconfig.c
+  Python/perf_trampoline.c
+  Python/preconfig.c
+  Python/pyarena.c
+  Python/pyctype.c
+  Python/pyfpe.c
+  PyMod-3.12.13/Python/pyhash.c
+  PyMod-3.12.13/Python/pylifecycle.c
+  Python/pymath.c
+  PyMod-3.12.13/Python/pystate.c
+  Python/pystrcmp.c
+  Python/pystrhex.c
+  Python/pystrtod.c
+  Python/pythonrun.c
+  PyMod-3.12.13/Python/pytime.c
+  Python/specialize.c
+  Python/structmember.c
+  Python/suggestions.c
+  Python/symtable.c
+  PyMod-3.12.13/Python/sysmodule.c
+  Python/thread.c
+  Python/traceback.c
+  Python/tracemalloc.c
+
+# --- Builtin (PythonBuiltinLib) ---
+  Modules/atexitmodule.c
+  PyMod-3.12.13/Modules/faulthandler.c
+  PyMod-3.12.13/Modules/posixmodule.c
+# Platform primitives for firmware tooling (CHIPSEC). FULL only by design: not
+# in Python312_MIN.inf, and its config.c inittab entry is gated on
+# BUILD_PYTHON312_FULL to match.
+  PyMod-3.12.13/Modules/edk2module.c
+  PyMod-3.12.13/Modules/signalmodule.c
+  Modules/_tracemalloc.c
+  Modules/_codecsmodule.c
+  Modules/_collectionsmodule.c
+  Modules/errnomodule.c
+  Modules/_io/_iomodule.c
+  Modules/_io/iobase.c
+  Modules/_io/fileio.c
+  Modules/_io/bytesio.c
+  PyMod-3.12.13/Modules/_io/bufferedio.c
+  Modules/_io/textio.c
+  Modules/_io/stringio.c
+  Modules/itertoolsmodule.c
+  Modules/_sre/sre.c
+  Modules/_threadmodule.c
+  PyMod-3.12.13/Modules/timemodule.c
+  Modules/_weakref.c
+  Modules/_abc.c
+  Modules/_functoolsmodule.c
+  Modules/_localemodule.c
+  Modules/_operator.c
+  Modules/_stat.c
+  Modules/symtablemodule.c
+  PyMod-3.12.13/Modules/pwdmodule.c
+
+# --- Ext MIN (PythonExtLib minus ffi/zlib/readline extras) ---
+  Modules/_asynciomodule.c
+  Modules/_bisectmodule.c
+  Modules/_blake2/blake2b_impl.c
+  Modules/_blake2/blake2module.c
+  Modules/_blake2/blake2s_impl.c
+  Modules/_contextvarsmodule.c
+  Modules/_csv.c
+  PyMod-3.12.13/Modules/_datetimemodule.c
+  PyMod-3.12.13/Modules/_decimal/_decimal.c
+  Modules/_decimal/libmpdec/basearith.c
+  Modules/_decimal/libmpdec/constants.c
+  Modules/_decimal/libmpdec/context.c
+  Modules/_decimal/libmpdec/convolute.c
+  Modules/_decimal/libmpdec/crt.c
+  Modules/_decimal/libmpdec/difradix2.c
+  Modules/_decimal/libmpdec/fnt.c
+  Modules/_decimal/libmpdec/fourstep.c
+  Modules/_decimal/libmpdec/io.c
+  Modules/_decimal/libmpdec/mpalloc.c
+  Modules/_decimal/libmpdec/mpdecimal.c
+  Modules/_decimal/libmpdec/numbertheory.c
+  Modules/_decimal/libmpdec/sixstep.c
+  Modules/_decimal/libmpdec/transpose.c
+  Modules/_elementtree.c
+  Modules/_hacl/Hacl_Hash_MD5.c
+  Modules/_hacl/Hacl_Hash_SHA1.c
+  Modules/_hacl/Hacl_Hash_SHA2.c
+  Modules/_hacl/Hacl_Hash_SHA3.c
+  Modules/_heapqmodule.c
+  Modules/_json.c
+  Modules/_lsprof.c
+  PyMod-3.12.13/Modules/_multiprocessing/multiprocessing.c
+  Modules/_multiprocessing/posixshmem.c
+  Modules/_multiprocessing/semaphore.c
+  Modules/_opcode.c
+  PyMod-3.12.13/Modules/_pickle.c
+  PyMod-3.12.13/Modules/_posixsubprocess.c
+  Modules/_queuemodule.c
+  Modules/_randommodule.c
+  Modules/sha3module.c
+  Modules/_statisticsmodule.c
+  Modules/_struct.c
+  Modules/_typingmodule.c
+  Modules/_xxinterpchannelsmodule.c
+  Modules/_xxsubinterpretersmodule.c
+  Modules/_zoneinfo.c
+  Modules/arraymodule.c
+  Modules/audioop.c
+  PyMod-3.12.13/Modules/binascii.c
+  Modules/cjkcodecs/_codecs_cn.c
+  Modules/cjkcodecs/_codecs_hk.c
+  Modules/cjkcodecs/_codecs_iso2022.c
+  Modules/cjkcodecs/_codecs_jp.c
+  Modules/cjkcodecs/_codecs_kr.c
+  Modules/cjkcodecs/_codecs_tw.c
+  Modules/cjkcodecs/multibytecodec.c
+  PyMod-3.12.13/Modules/cmathmodule.c
+  PyMod-3.12.13/Modules/expat/xmlparse.c
+  Modules/expat/xmlrole.c
+  Modules/expat/xmltok.c
+  PyMod-3.12.13/Modules/mathmodule.c
+  Modules/md5module.c
+  PyMod-3.12.13/Modules/mmapmodule.c
+  Modules/pyexpat.c
+  Modules/rotatingtree.c
+  Modules/selectmodule.c
+  Modules/sha1module.c
+  Modules/sha2module.c
+  PyMod-3.12.13/Modules/socketmodule.c
+  PyMod-3.12.13/Modules/termios.c
+  Modules/unicodedata.c
+  Modules/xxlimited.c
+  Modules/xxlimited_35.c
+  Modules/xxsubtype.c
+
+  Modules/zlibmodule.c
+
+# Vendored zlib 1.2.11 (PyMod — same layout as 3.6.8 Modules/zlib)
+PyMod-$(PYTHON_VERSION)/Modules/zlib
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/adler32.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/compress.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/crc32.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/deflate.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/gzclose.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/gzlib.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/gzread.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/gzwrite.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/infback.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/inffast.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/inflate.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/inftrees.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/trees.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/uncompr.c
+  PyMod-$(PYTHON_VERSION)/Modules/zlib/zutil.c
+
+# pyreadline under PyMod/Modules/readline (staged by create_python_pkg.*)
+#  (uses built-in edk2console; not Modules/readline.c / GNU readline)
+
+# Vendored libffi + UEFI _ctypes (GCC)
+PyMod-$(PYTHON_VERSION)/Modules/_ctypes/_ctypes.c | GCC
+PyMod-$(PYTHON_VERSION)/Modules/_ctypes/callbacks.c | GCC
+PyMod-$(PYTHON_VERSION)/Modules/_ctypes/callproc.c | GCC
+PyMod-$(PYTHON_VERSION)/Modules/_ctypes/cfield.c | GCC
+PyMod-$(PYTHON_VERSION)/Modules/_ctypes/stgdict.c | GCC
+# No malloc_closure.c on GCC — use libffi ffi_closure_alloc (HAVE_FFI_CLOSURE_ALLOC).
+PyMod-$(PYTHON_VERSION)/Modules/_ctypes/_ctypes_test.c | GCC
+
+PyMod-$(PYTHON_VERSION)/Modules/libffi
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/closures.c | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/debug.c | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/prep_cif.c | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/raw_api.c | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/types.c | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/x86/ffi64.c | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/x86/ffiw64.c | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/x86/unix64.S | GCC
+  PyMod-$(PYTHON_VERSION)/Modules/libffi/src/x86/win64.S | GCC
+
+# VS2022: libffi_msvc + _ctypes (Python368.inf pattern)
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/_ctypes.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/stgdict.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/libffi_msvc/prep_cif.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/libffi_msvc/types.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/malloc_closure.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/libffi_msvc/ffi.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/cfield.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/callproc.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/callbacks.c | MSFT
+
+[Sources.X64]
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/libffi_msvc/win64.asm | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/cpu.nasm | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/cpu_gcc.s | GCC
+
+[Sources.IA32]
+  PyMod-$(PYTHON_VERSION)/Modules/_ctypes/libffi_msvc/win32.c | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/cpu_ia32.nasm | MSFT
+  PyMod-$(PYTHON_VERSION)/Modules/cpu_ia32_gcc.s | GCC
+
+
+[BuildOptions]
+  # libffi: -I Include + libffi/include (LibFFI.inf-style)
+  # FULL (zlib, ctypes, libffi, readline)
+  # VS2022 now takes the same 64 MB stack path as GCC. The old PY_UEFI_MSVC_368_ENTRY
+  # workaround existed because edk2_switch_stack hung inside ShellCEntryLib; that was
+  # the NASM ABI mismatch (see MSFT NASM_FLAGS below) plus rsp-relative reads of
+  # UefiMain's frame across the switch, both fixed. Signed off on hardware with the
+  # full smoke sweep, including the deep imports that used to hang Shell exit.
+  #
+  # PY_UEFI_BOOT_TRACE is OFF (2026-09-09). The trace code stays in the tree,
+  # #ifdef-guarded, so re-enabling is adding /DPY_UEFI_BOOT_TRACE=1 to the line
+  # below and rebuilding -- AND uncommenting the matching [BuildOptions] block
+  # in AppPkg/AppPkg.dsc, which is DSC-level and therefore applies to this
+  # module too. Either one alone keeps the traces on. With it off the image prints nothing on a normal boot;
+  # error paths and the CPU-fault report are separate and unconditional. Note
+  # what you lose while it is off: the "switched stack min_rsp=... limit=...
+  # size=..." measurement (Smoke_Tests 1.1) and the before/skipping
+  # py_install_idt line that proves the IDT was installed, which makes VS2022
+  # diagnostically equal to GCC. Turn it back on for a throwaway build when
+  # investigating stack depth or entry-path behaviour.
+  MSFT:*_*_*_CC_FLAGS = /GL- /Oi- /wd4018 /wd4054 /wd4055 /wd4101 /wd4131 /wd4152 /wd4201 /wd4204 /wd4210 /wd4244 /wd4267 /wd4273 /wd4305 /wd4310 /wd4389 /wd4701 /wd4702 /wd4706 /wd4456 /wd4312 /wd4457 /wd4459 /wd4474 /wd4476 /I$(EDK2_LIBC_PATH)\AppPkg\Applications\Python\Python-3.12.13\Include /I$(EDK2_LIBC_PATH)\AppPkg\Applications\Python\Python-3.12.13\Include\internal /I$(EDK2_LIBC_PATH)\AppPkg\Applications\Python\Python-3.12.13\PyMod-3.12.13\efi\Include /I$(EDK2_LIBC_PATH)\AppPkg\Applications\Python\Python-3.12.13\Modules\_hacl\include /I$(EDK2_LIBC_PATH)\AppPkg\Applications\Python\Python-3.12.13\PyMod-3.12.13\Modules\zlib /I$(LIBFFI_MSVC_INC) /DNO_MSABI_VA_FUNCS /DPy_BUILD_CORE /DHAVE_MEMMOVE /DUSE_PYEXPAT_CAPI /DXML_STATIC /DXML_POOR_ENTROPY /DUEFI_C_SOURCE /DPY_UEFI_MSVC_IDT=1 /DBUILD_PYTHON312_FULL=1 -D UEFI /WX-
+  GCC:*_*_*_CC_FLAGS = -Wno-unused-function -Wno-format -Wno-error -fno-strict-aliasing -I$(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/Include -I$(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/Include/internal -I$(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/PyMod-3.12.13/efi/Include -I$(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/Modules/_hacl/include -I$(EDK2_LIBC_PATH)/AppPkg/Applications/Python/Python-3.12.13/PyMod-3.12.13/Modules/zlib -I$(LIBFFI_INC) -I$(LIBFFI_INT_INC) -DNO_MSABI_VA_FUNCS -Wno-error=maybe-uninitialized -Wno-error=unused-but-set-variable -DPy_BUILD_CORE -DHAVE_MEMMOVE -DBUILD_PYTHON312_FULL=1
+  GCC:*_*_X64_PP_FLAGS = -I$(LIBFFI_INC) -I$(LIBFFI_INT_INC)
+  # edk2stack.nasm / edk2handler.nasm take their arguments in rdi/rsi (System V)
+  # by default. MSVC passes them in rcx/rdx, so an MSFT build needs this or
+  # edk2_switch_stack sets rsp from garbage. GCC is unaffected — no flag, no change.
+  MSFT:*_*_*_NASM_FLAGS = -DPY_UEFI_MS_ABI
+
+[BuildOptions.IA32]
+  MSFT:*_*_*_CC_FLAGS = /DUEFI_MSVC_32
+
+[BuildOptions.X64]
+  MSFT:*_*_*_CC_FLAGS = /DUEFI_MSVC_64
