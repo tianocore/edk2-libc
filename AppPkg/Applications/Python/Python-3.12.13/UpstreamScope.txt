@@ -11,6 +11,8 @@ This change set is intended for public edk2-libc. It wires only:
 
 Follow-on PRs (not in this change set):
 
+  - OpenSSL / _ssl / _hashlib for UEFI (fetch pristine OpenSSL + small overlay;
+    not a full OpenSSL tree in git)
   - StdLib source patches (separate patches PR)
   - Broader documentation PR (build guides / Readme refresh)
 

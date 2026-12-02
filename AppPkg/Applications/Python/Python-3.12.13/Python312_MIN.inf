@@ -1,5 +1,5 @@
 ## @file
-# Python312_MIN.inf — AppPkg MIN build (no vendored zlib/ctypes/OpenSSL/libffi).
+# Python312_MIN.inf — AppPkg MIN build (no vendored zlib/ctypes/libffi).
 # Selected from AppPkg.dsc when BUILD_PYTHON312_FULL is FALSE.
 #
 # ENTRY_POINT = UefiMain.
@@ -15,8 +15,7 @@
   ENTRY_POINT                 = UefiMain
 
   DEFINE PYTHON_VERSION       = 3.12.13
-  # MIN omits vendor include paths for zlib/ctypes/OpenSSL/libffi. FULL uses
-  # Python312.inf. py312_openssl_uefi.c below is a no-op stub without FULL.
+  # MIN omits vendor include paths for zlib/ctypes/libffi. FULL uses Python312.inf.
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -55,7 +54,6 @@
 
 # --- UEFI glue (from Python312.inf) ---
   PyMod-3.12.13/efi/src/edk2main.c
-  PyMod-3.12.13/efi/src/py312_openssl_uefi.c
   PyMod-3.12.13/efi/src/edk2stack.nasm
   PyMod-3.12.13/efi/src/dummy_dlfcn.c
   PyMod-3.12.13/efi/src/dummy_unistd.c
@@ -233,7 +231,7 @@
   Modules/symtablemodule.c
   PyMod-3.12.13/Modules/pwdmodule.c
 
-# --- Ext MIN (PythonExtLib minus ffi/ssl/zlib/readline) ---
+# --- Ext MIN (PythonExtLib minus ffi/zlib/readline) ---
   Modules/_asynciomodule.c
   Modules/_bisectmodule.c
   Modules/_blake2/blake2b_impl.c
@@ -320,7 +318,7 @@
 
 
 [BuildOptions]
-  # MIN — no vendored zlib/ctypes/OpenSSL
+  # MIN — no vendored zlib/ctypes/libffi
   #
   # PY_UEFI_BOOT_TRACE is OFF (2026-09-09), matching Python312.inf. The trace
   # code stays in the tree, #ifdef-guarded, so re-enabling is adding

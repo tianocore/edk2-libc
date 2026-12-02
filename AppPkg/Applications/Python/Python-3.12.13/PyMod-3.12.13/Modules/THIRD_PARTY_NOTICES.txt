@@ -9,28 +9,11 @@ that includes these components.
 These trees are UEFI-adapted vendor packages (not unmodified upstream tarball
 drops). See each directory README.txt for a short UEFI-delta summary.
 
-1) OpenSSL 1.1.1f (libcrypto / libssl)
--------------------------------------
-Location: Modules/openssl/
-License file: Modules/openssl/LICENSE
-License: OpenSSL License and Original SSLeay License (dual)
+OpenSSL is intentionally not vendored in this change set. A follow-on PR will
+add UEFI OpenSSL support by fetching a pristine OpenSSL release and applying a
+small overlay (rather than checking the full OpenSSL tree into edk2-libc).
 
-UEFI adaptation: heavy — efi/ glue, OPENSSL_SYS_UEFI / UEFI_C_SOURCE edits in
-crypto/ssl sources, UEFI opensslconf, RNG/cleanup hooks. INF compiles a subset.
-
-This product includes software developed by the OpenSSL Project
-for use in the OpenSSL Toolkit (http://www.openssl.org/).
-
-This product includes cryptographic software written by Eric Young
-(eay@cryptsoft.com).
-
-This product includes software written by Tim Hudson
-(tjh@cryptsoft.com).
-
-Public upstream reference:
-  https://github.com/openssl/openssl/tree/OpenSSL_1_1_1f
-
-2) zlib 1.2.11
+1) zlib 1.2.11
 --------------
 Location: Modules/zlib/
 License file: Modules/zlib/LICENSE (also in zlib.h)
@@ -42,7 +25,7 @@ touch in gzguts.h.
 Public upstream reference:
   https://github.com/madler/zlib/tree/v1.2.11
 
-3) libffi
+2) libffi
 ---------
 Location: Modules/libffi/
 License file: Modules/libffi/LICENSE (also in include/ffi.h)
@@ -54,7 +37,7 @@ neutralization included from unix64.S / win64.S.
 Public upstream project:
   https://github.com/libffi/libffi
 
-4) pyreadline (UEFI readline packaging)
+3) pyreadline (UEFI readline packaging)
 ---------------------------------------
 Location: Modules/readline/
 License file: Modules/readline/COPYING

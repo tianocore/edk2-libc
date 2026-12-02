@@ -131,7 +131,7 @@
 
 #### Conditional compilation of python312.inf by passing -D BUILD_PYTHON312
 #### MIN (default): build with -D BUILD_PYTHON312 only.
-#### FULL: add -D BUILD_PYTHON312_FULL=TRUE (zlib, ctypes, OpenSSL, libffi, readline).
+#### FULL: add -D BUILD_PYTHON312_FULL=TRUE (zlib, ctypes, libffi, readline).
   !if $(BUILD_PYTHON312)
     !if $(BUILD_PYTHON312_FULL) == TRUE
       AppPkg/Applications/Python/Python-3.12.13/Python312.inf
