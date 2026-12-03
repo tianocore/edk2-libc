@@ -4855,8 +4855,12 @@ MiscRT_GetVariable(PyObject *self, PyObject *args)
 }
 
 PyDoc_STRVAR(MiscRT_GetNextVariableName__doc__,
-"(Status, VariableNameSize, VariableName, VendorGuid) = GetNextVariableName(NameSize, VariableName, GUID)\n\n\
-Enumerates the current variable names.");
+"(Status, VariableName, VariableNameSize, VendorGuid) = GetNextVariableName(NameSize, VariableName, GUID)\n\n\
+Enumerates the current variable names.\n\
+NameSize is the size in bytes of the name buffer to use. VariableName is the\n\
+previous name as UTF-16LE bytes and GUID is the previous vendor GUID as 16\n\
+bytes (uuid.bytes_le). On EFI_BUFFER_TOO_SMALL, VariableNameSize is the\n\
+required buffer size.");
 
 static
 PyObject *
@@ -4887,12 +4891,20 @@ MiscRT_GetNextVariableName(PyObject *self, PyObject *args)
   for (i=0; i<sizeof(VendorGuid); i++)
     VendorGuidPtr[i] = GuidIn[i];
 
+  if (NameSize > (UINT64)(PY_SSIZE_T_MAX - 2 * sizeof(CHAR16))) {
+    PyErr_SetString(PyExc_OverflowError, "NameSize is too large");
+    return NULL;
+  }
+
   // NameSize is the size in bytes of the buffer that receives the next name.
-  // The buffer must also hold the input name. One extra CHAR16 keeps the
-  // result terminated even if the firmware fails.
+  // The buffer must also hold the input name and its terminating CHAR16,
+  // which firmware must find within the size it is given, and must be a
+  // whole number of CHAR16s. One extra CHAR16 keeps the result terminated
+  // even if the firmware fails.
   BufferSize = (UINTN)NameSize;
-  if (BufferSize < (UINTN)VariableNameSize)
-    BufferSize = (UINTN)VariableNameSize;
+  if (BufferSize < (UINTN)VariableNameSize + sizeof(CHAR16))
+    BufferSize = (UINTN)VariableNameSize + sizeof(CHAR16);
+  BufferSize = (BufferSize + 1) & ~(UINTN)1;
   VariableName = calloc(BufferSize + sizeof(CHAR16), 1);
   if (VariableName == NULL)
     return PyErr_NoMemory();
