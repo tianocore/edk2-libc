@@ -479,7 +479,7 @@ EFIAPI
 da_ConIoctl(
   struct __filedes   *filp,
   ULONGN              cmd,
-  va_list             argp
+  VA_LIST             argp
   )
 {
   errno   = ENODEV;
